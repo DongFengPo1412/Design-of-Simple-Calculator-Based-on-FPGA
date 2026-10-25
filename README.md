@@ -1,24 +1,24 @@
 # FPGA Calculator
 
-Verilog 课程工程：矩阵键盘、整数运算、数码管与蜂鸣器，以及独立的串行显示和浮点实验。
+A Verilog course project covering keypad input, integer arithmetic, multiplexed display, and key tones, with separate serial-display and floating-point experiments.
 
-**简体中文** · [English](README_EN.md) · [日本語](README_JA.md)
+[简体中文](README_ZH.md) · **English** · [日本語](README_JA.md)
 
-**深入阅读：** [技术说明](docs/technical-notes.zh-CN.md) · [部署与操作](docs/setup.zh-CN.md)
+**Explore:** [Technical notes](docs/technical-notes.en.md) · [Setup and operation](docs/setup.en.md)
 
-项目的主要实现是按键输入驱动的整数计算器。仓库同时保存两个探索版本；它们存在明确的集成缺口，不能把三个目录拼成一个已经完成的浮点计算系统。文档以 Vivado 源文件集和实际模块连接为依据。
+The main implementation is an integer calculator driven by keypad input. Two exploratory variants are also archived. Their integration gaps are documented separately; combining their modules would describe a system that the repository does not currently implement. Vivado file sets and actual connections define the scope.
 
-## 项目与版本范围
+## Project variants
 
-| 目录 | 源码内容 | 当前边界 |
+| Directory | Source content | Status |
 | --- | --- | --- |
-| `integer_calculator_buzzer` | 输入状态、加减乘除、六位显示、按键音 | 主要课程实现；边界条件和复位仍需验证 |
-| `integer_calculator_74hc595` | 消抖、移位加法乘法、移位减法除法、Double Dabble、串行驱动模块 | 顶层连接不完整，不能直接宣称可运行 |
-| `float_calculator_ieee754` | 浮点格式与 ALU 状态机实验 | 输入转换、除法和顶层连接未完成，不是完整 IEEE 754 FPU |
+| `integer_calculator_buzzer` | Entry states, four arithmetic operations, six-digit display, key tones | Main course implementation; reset and arithmetic boundaries need validation |
+| `integer_calculator_74hc595` | Debouncing, shift-add multiplication, shift-subtract division, Double Dabble, serial driver | Incomplete top-level integration |
+| `float_calculator_ieee754` | Floating-point format and ALU state-machine experiments | Unfinished conversion, division, and wiring; not a complete IEEE 754 FPU |
 
-两个 `.xpr` 均选择 `xc7a35tftg256-1`。工程没有可核验的当前利用率或时序报告，不保留资源占用、最高频率等旧指标。
+Both `.xpr` files target `xc7a35tftg256-1`. No current utilization or timing report supports the former resource or maximum-frequency claims.
 
-## 主要实现链路
+## Main implementation
 
 ```mermaid
 flowchart LR
@@ -29,24 +29,24 @@ flowchart LR
  S --> B[Key dependent buzzer tones]
 ```
 
-主版本只有 `caculator.v` 被列入 RTL 源文件集，顶层名为 `Caculator`。同文件包含分频、扫描、计算、显示和蜂鸣器模块；其他目录的算法不属于这条执行链。
+The main RTL file set contains only `caculator.v`, with top module `Caculator`. It includes clock division, scanning, calculation, display, and buzzer modules. Algorithms in other directories are separate experiments.
 
-## 值得阅读的工程内容
+## Engineering content
 
-- 4×4 行列键盘扫描、低频按钮采样、数字/运算符输入状态与清除。
-- 两位十进制操作数输入、结果显示和除法小数位尝试；`sw1`/`sw2` 参与相同数字的重复输入。
-- 六位数码管复用与按键相关频率的蜂鸣器音调。
-- 独立实验中的算术握手、BCD 转换和串行移位设计，连同其尚未完成的连接。
+- 4×4 row/column scanning, low-rate button sampling, decimal/operator entry states, and clear.
+- Two-digit operand entry, result display, and an attempt at fractional division display; `sw1`/`sw2` participate in repeated identical-digit entry.
+- Six-digit multiplexing and key-dependent buzzer tones.
+- Separate arithmetic handshakes, BCD conversion, and serial shifting experiments, including their missing connections.
 
-[实现与已知问题](docs/technical-notes.zh-CN.md#baseline) 给出模块职责、算术边界和时钟计算，不将代码存在等同于实测通过。
+[Implementation notes](docs/technical-notes.en.md#baseline) explain module roles, arithmetic limits, and clock calculations. Source presence is distinguished from measured operation.
 
-## 实物资料
+## Hardware material
 
-![历史 FPGA 计算器演示画面](docs/images/demo_fpga_board_calc_25s.jpg)
+![Historical FPGA calculator demonstration](docs/images/demo_fpga_board_calc_25s.jpg)
 
-保留课程演示截图作为历史实物资料；截图本身不能证明当前三个源码版本均已烧录或通过测试。
+The course screenshot preserves the physical demonstration context. It does not establish that all three current source variants have been programmed and tested.
 
-## 工程与使用
+## Repository and use
 
 ```text
 integer_calculator_buzzer/
@@ -65,14 +65,14 @@ docs/
   setup.*.md
 ```
 
-先阅读[打开工程与验证步骤](docs/setup.zh-CN.md)。主要工程保存版本为 Vivado 2024.1.2，浮点工程为 2024.1；这不是所有工具版本均兼容的保证。
+Read the [project and validation guide](docs/setup.en.md) first. The main project records Vivado 2024.1.2; the floating-point project records 2024.1. These are saved project versions, not a guarantee of compatibility with every tool release.
 
-## 验证、贡献与后续
+## Verification and credits
 
-Icarus Verilog 13.0编译并运行真实RTL自检通过：穷举a=0–99、b=1–99的9900组商/余数，另检查98/99的小数两位、零除、混合串联、负减法、清零和启动/分频/蜂鸣器边界。测试直接驱动cal按键向量，分频端点使用已知计数状态，不是实物按键、音程或时钟测量。未执行Vivado综合、实现、时序收敛或重新上板。
+Icarus Verilog 13.0 compiles and executes the real RTL self-test: all 9900 quotient/remainder combinations for a=0–99, b=1–99, plus 98/99 fractional digits, zero division, mixed chaining, negative subtraction, clear and startup/divider/buzzer boundaries. Tests drive cal button vectors directly and place the divider at known counter states; they do not measure physical keys, pitch or clock frequency. No Vivado synthesis, implementation, timing closure or fresh board test occurred.
 
-优先补全复位与时钟约束、算术边界测试，再分别修复两个实验版本。旧项目资料列出刘超然、李帆章；现有代码不足以独立划分每个人的模块贡献。代码许可见 [LICENSE](LICENSE)，外部资料的来源与权利应单独核对。
+Reset, clock constraints, and arithmetic boundary tests take priority over completing the two experiments. Earlier project material lists Chaoran Liu and Fanzhang Li; source alone does not establish their individual module ownership. See [LICENSE](LICENSE); external material requires separate provenance and rights checks.
 
-## 维护修订与RTL自检
+## Maintenance and RTL self-tests
 
-2026-10修复主蜂鸣器版：余数扩为7位，除法/取余在除数为零时不执行；结果后重新选择运算符会更新op。计算状态、扫描计数、分频输出和蜂鸣器计数显式初始化，清零恢复结果/余数；分频半周期端点减一，零频率禁用输出，蜂鸣器无按键时不在启动阶段发音。
+The 2026-10 buzzer-version fixes widen the remainder to seven bits, guard division/modulo by zero, and update op when a new operator follows a result. Calculation state, scan count, divider output and buzzer count have explicit initial values; clear resets result/remainder. Divider half-period endpoints are corrected, zero frequency disables output, and startup does not request a tone without a key.

@@ -2,7 +2,7 @@
 
 行列キーパッド、整数演算、時分割表示、キー音を扱う Verilog 演習と、独立したシリアル表示・浮動小数点の実験。
 
-[简体中文](README.md) · [English](README_EN.md) · **日本語**
+[简体中文](README_ZH.md) · [English](README.md) · **日本語**
 
 **詳細：** [技術ノート](docs/technical-notes.ja.md) · [導入と操作](docs/setup.ja.md)
 

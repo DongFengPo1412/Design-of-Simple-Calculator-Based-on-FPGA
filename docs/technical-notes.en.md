@@ -67,7 +67,7 @@ The main RTL is now a maintenance revision of the local Documents/Vivado/project
 
 ![Historical board test](images/demo_fpga_board_test_85s.jpg)
 
-These images preserve project context. No current-commit self-test, utilization report, or measured timing accompanies them. Board appearance and device constraints must be checked independently rather than inferring a complete board specification from a photo.
+The photos document the course demonstration. The RTL simulation results below apply to the maintained version. Current utilization and timing reports are unavailable, and the board model and pin assignments still need physical confirmation.
 
 The 2026-10 buzzer-version fixes widen the remainder to seven bits, guard division/modulo by zero, and update op when a new operator follows a result. Calculation state, scan count, divider output and buzzer count have explicit initial values; clear resets result/remainder. Divider half-period endpoints are corrected, zero frequency disables output, and startup does not request a tone without a key.
 

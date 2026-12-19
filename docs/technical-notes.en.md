@@ -10,7 +10,7 @@
 
 a_reg/b_reg/result remain 21/7/21 bits, with negative values represented by magnitude/flag. Display slots 0–5 are scanned and 6–7 blanked. Explicit state/output initialization removes unknown startup dependence in simulation; configuration startup and a complete runtime reset remain physically unverified.
 
-Chaining transfers the result to a_reg and records the new op. The mixed example 8+2= followed by ×3= produces 30; this is not an expression parser or complete overflow protection.
+Chaining copies the integer result to `a_reg` and updates `op`. For example, `8 + 2 = × 3 =` gives `30`. Fractional digits are for display only.
 
 <a id="timing"></a>
 
@@ -36,7 +36,7 @@ The three-register button expression simplifies to `b1 & b0` above. It does not 
 
 - A zero divisor produces zero result/remainder and retains the error-display path without executing division/modulo.
 - Seven-bit res covers two-digit remainders. All 9900 quotient/remainder cases pass, and the two fractional digits for 98/99 are 98.
-- Arithmetic width exceeds the displayed range, with no complete overflow protection. Fractional display logic is not floating-point arithmetic.
+- The display holds four integer digits or two integer and two fractional digits. `display_overflow` blocks chaining and shows `E` if the magnitude needs more digits.
 - [multiplication.v](../integer_calculator_buzzer/project_3.srcs/sources_1/new/multiplication.v) is outside the main active RTL set. Variable-dependent generation and bare assignments to wires contain RTL syntax/structure problems; it is not presented as a synthesized multiplier.
 - The [asserting testbench](../tests/tb_calculator.v) is registered in the main sim_1 with tb_calculator as behavioral top. Loose historical tests and the two exploratory directories are retained without being counted as passing tests.
 
@@ -71,4 +71,4 @@ The photos document the course demonstration. The RTL simulation results below a
 
 The 2026-10 buzzer-version fixes widen the remainder to seven bits, guard division/modulo by zero, and update op when a new operator follows a result. Calculation state, scan count, divider output and buzzer count have explicit initial values; clear resets result/remainder. Divider half-period endpoints are corrected, zero frequency disables output, and startup does not request a tone without a key.
 
-Icarus Verilog 13.0 compiles and executes the real RTL self-test: all 9900 quotient/remainder combinations for a=0–99, b=1–99, plus 98/99 fractional digits, zero division, mixed chaining, negative subtraction, clear and startup/divider/buzzer boundaries. Tests drive cal button vectors directly and place the divider at known counter states; they do not measure physical keys, pitch or clock frequency. No Vivado synthesis, implementation, timing closure or fresh board test occurred.
+Icarus Verilog 13.0 checks 9,900 quotient/remainder pairs (`a=0–99`, `b=1–99`), fractional digits, division by zero, signed subtraction, clear, startup, divider and buzzer boundaries. The scan test reads `1000` after `50 × 40 = ÷ 2 =`. An out-of-range result displays `E` until cleared. Chaining uses the integer quotient, so `7 ÷ 2 = × 2 =` gives `6`.

@@ -32,7 +32,7 @@ This transcribes repository constraints, not universal Artix-7 board wiring. Che
 
 First establish reset/initialization and a testbench matching the current top. Check keys, repeated digits, clear, four operations, negative differences, zero division, remainders above 15, overflow, and mixed chained operations. Only then proceed to synthesis, timing constraints, implementation, and board testing.
 
-Icarus Verilog 13.0 compiles and executes the real RTL self-test: all 9900 quotient/remainder combinations for a=0–99, b=1–99, plus 98/99 fractional digits, zero division, mixed chaining, negative subtraction, clear and startup/divider/buzzer boundaries. Tests drive cal button vectors directly and place the divider at known counter states; they do not measure physical keys, pitch or clock frequency. No Vivado synthesis, implementation, timing closure or fresh board test occurred.
+Icarus Verilog 13.0 checks 9,900 quotient/remainder pairs (`a=0–99`, `b=1–99`), fractional digits, division by zero, signed subtraction, clear, startup, divider and buzzer boundaries. The scan test reads `1000` after `50 × 40 = ÷ 2 =`. An out-of-range result displays `E` until cleared. Chaining uses the integer quotient, so `7 ÷ 2 = × 2 =` gives `6`.
 
 <a id="next"></a>
 

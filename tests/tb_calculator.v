@@ -13,6 +13,7 @@ module tb_calculator;
     wire tone;
     Buzzercontrol sound(.clk(clk),.buzzer_count(tone_count),.buzzer(tone));
     integer a,b,cases=0;
+    reg [3:0] scanned;
     task press;
         input integer key;
         begin
@@ -62,6 +63,33 @@ module tb_calculator;
         if(dut.result!==0 || dut.res!==0)$fatal(1,"Division by zero produced unknown data");
         calculate(8,10,2);press(12);number(3);press(14);
         if(dut.result!==30 || dut.op!==12)$fatal(1,"Mixed chained operator was lost");
+        calculate(50,12,40);press(13);number(2);press(14);
+        scanned=0;
+        repeat(8)begin
+            @(negedge clk);#1;
+            case(digit)
+                6'b111011: if(segment===8'h06)scanned[3]=1;
+                6'b110111: if(segment===8'h3f)scanned[2]=1;
+                6'b101111: if(segment===8'h3f)scanned[1]=1;
+                6'b011111: if(segment===8'h3f)scanned[0]=1;
+            endcase
+        end
+        if(scanned!==4'hf)$fatal(1,"50*40/2 should display 1000");
+        calculate(7,13,2);press(12);number(2);press(14);
+        if(dut.result!==6)$fatal(1,"Chain must use integer quotient");
+        // Both a five-digit integer and 4900.50 exceed the four-digit field.
+        for(a=12;a<=13;a=a+1)begin
+            calculate(99,12,99);press(a);number(2);press(14);
+            scanned=0;
+            repeat(8)begin
+                @(negedge clk);#1;
+                if(digit===6'b011111 && segment===8'h79)scanned[0]=1;
+                else if(segment!==0)$fatal(1,"Overflow leaked truncated digits");
+            end
+            if(!scanned[0])$fatal(1,"Missing range indicator");
+            press(10);
+            if(dut.state!==6 || dut.op!==a)$fatal(1,"Overflow allowed chaining");
+        end
         calculate(2,11,8);
         if(dut.result!==6 || dut.minus!==1)$fatal(1,"Negative subtraction wrong");
         press(15);

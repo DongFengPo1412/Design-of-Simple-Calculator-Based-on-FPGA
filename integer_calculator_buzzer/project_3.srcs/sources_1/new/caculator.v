@@ -106,12 +106,15 @@ module cal(
    parameter add=4'b1010,sub=4'b1011,mult=4'b1100,div=4'b1101;//定义加减乘除
    assign a = a_reg;
    assign b = b_reg;
+   // Four numeric positions, two reserved for decimals when a remainder exists.
+   wire display_overflow = eco && ((op == div && res != 0) ?
+                                   result > 99 : result > 9999);
 
    
    always@(posedge clk_in)
      begin
        for(i=0;i<=15;i=i+1)
-         if(btn[i]==1)
+         if(btn[i]==1 && (!display_overflow || i==15))
           begin
              if(i>=0 && i<=9) //如果0-9的数被按下
                begin
@@ -202,7 +205,11 @@ module cal(
                  end
            end
        begin
-        case(dig_count)//数码管扫描
+        if(display_overflow) begin
+            DIG = 6'b011111;
+            seg = (dig_count == 5) ? 8'h79 : 0; // E until clear
+            dig_count = dig_count + 1'b1;
+        end else case(dig_count)//数码管扫描
          3'b000:
          begin
           DIG = 6'b111110;//第一个数码管亮
@@ -285,7 +292,7 @@ module cal(
                default:seg = 0;
               endcase
              end
-             else if(eco == 1 && res == 0 && op != div)//如果"="按下并且除法中是整除
+             else if(eco == 1 && res == 0 && op != 0)//整数结果含整除
                begin
                  disp_dat3 = (result / 1000) % 10;
                  case(disp_dat3)

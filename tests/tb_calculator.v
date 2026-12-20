@@ -84,6 +84,17 @@ module tb_calculator;
         @(posedge clk);#1;if(divided!==0)$fatal(1,"Zero frequency not disabled");
         tone_count=0;
         @(posedge clk);#1;if(tone!==0 || sound.count!==0)$fatal(1,"Tone restart not deterministic");
+        hold_key(14);
+        if(matrix.state!==0 || matrix.eco!==0)$fatal(1,"Equals entered an empty result");
+        hold_key(8);hold_key(14);
+        if(matrix.state!==1 || matrix.a!==8 || matrix.eco!==0)$fatal(1,"8= lost the first operand");
+        hold_key(10);hold_key(2);hold_key(14);
+        if(matrix.result!==10)$fatal(1,"8=+2= must evaluate 8+2");
+        hold_key(13);hold_key(14);
+        if(matrix.state!==3 || matrix.eco!==0)$fatal(1,"Missing divisor treated as zero");
+        hold_key(2);hold_key(14);
+        if(matrix.result!==5)$fatal(1,"Chaining after premature equals failed");
+        hold_key(15);
         hold_key(9);hold_key(10);hold_key(3);hold_key(4);hold_key(11);
         if(matrix.key2_buf!==0 || matrix.key2_buf2!==0 || matrix.disp_dat4!==0 || matrix.disp_dat5!==0)
             $fatal(1,"Operator replacement retained a digit");

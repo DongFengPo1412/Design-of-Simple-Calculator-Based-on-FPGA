@@ -181,7 +181,7 @@ module cal(
                     state <= 3;
                  end
                 
-               else if(i == 14) //如果"="被按下
+               else if(i == 14 && (state == 4 || state == 5)) // Require at least one right-hand digit.
                  begin
                    eco <= 1;
                    state <= 6;

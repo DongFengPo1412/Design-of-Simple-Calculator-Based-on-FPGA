@@ -34,7 +34,7 @@ The main RTL file set contains only `caculator.v`, with top module `Caculator`. 
 ## Engineering content
 
 - 4×4 row/column scanning, low-rate button sampling, decimal/operator entry states, and clear.
-- Two-digit operand entry, result display, and an attempt at fractional division display; `sw1`/`sw2` participate in repeated identical-digit entry.
+- Two-digit operands, result display and experimental fractional digits for division. Leave `sw1` (first operand) and `sw2` (second) off for normal entry. With both on, holding each digit of `8 + 2` can enter `88 + 22` and yield 110.
 - Six-digit multiplexing and key-dependent buzzer tones.
 - Separate arithmetic handshakes, BCD conversion, and serial shifting experiments, including their missing connections.
 

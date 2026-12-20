@@ -6,6 +6,25 @@ module tb_calculator;
     wire [5:0] digit;
     wire [7:0] segment;
     cal dut(.clk_in(clk),.btn(btn),.sw1(1'b1),.sw2(1'b1),.DIG(digit),.seg(segment));
+    // Exercise held matrix keys at the 1 kHz : 50 Hz scan/sample ratio.
+    reg scan_sample=0;
+    always #100 scan_sample=~scan_sample;
+    reg [15:0] keys=0;
+    wire [3:0] rows;
+    wire [3:0] cols=rows==1 ? keys[3:0] : rows==2 ? keys[7:4] :
+                    rows==4 ? keys[11:8] : keys[15:12];
+    wire [15:0] scanned_keys;
+    button keypad(clk,scan_sample,cols,rows,scanned_keys);
+    cal matrix(.clk_in(clk),.btn(scanned_keys),.sw1(1'b0),.sw2(1'b0),.DIG(),.seg());
+    task hold_key;
+        input integer index;
+        begin
+            @(negedge clk); #1; keys=16'b1<<index;
+            repeat(80) @(negedge clk); #1; keys=0;
+            repeat(80) @(negedge clk); #1;
+        end
+    endtask
+
     reg [31:0] frequency=1000;
     wire divided;
     FreDiv divider(.clk(clk),.frequency(frequency),.clk_out(divided));
@@ -65,6 +84,14 @@ module tb_calculator;
         @(posedge clk);#1;if(divided!==0)$fatal(1,"Zero frequency not disabled");
         tone_count=0;
         @(posedge clk);#1;if(tone!==0 || sound.count!==0)$fatal(1,"Tone restart not deterministic");
+        hold_key(9);hold_key(10);hold_key(3);hold_key(4);hold_key(11);
+        if(matrix.key2_buf!==0 || matrix.key2_buf2!==0 || matrix.disp_dat4!==0 || matrix.disp_dat5!==0)
+            $fatal(1,"Operator replacement retained a digit");
+        hold_key(1);hold_key(14);
+        if(matrix.b!==1 || matrix.result!==8 || matrix.minus!==0)
+            $fatal(1,"9+34-1= must replace +34 with -1");
+        hold_key(12);hold_key(3);hold_key(14);
+        if(matrix.result!==24)$fatal(1,"Chaining after operator replacement failed");
         for(a=0;a<100;a=a+1)begin
             for(b=1;b<100;b=b+1)begin
                 calculate(a,13,b);

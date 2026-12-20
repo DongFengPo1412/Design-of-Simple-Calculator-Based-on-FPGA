@@ -165,14 +165,16 @@ module cal(
                else if(i>=10 && i<=13) //如果加减乘除键其中一个被按下
                  begin
                   op <= i;
+                  // A new operator always begins a fresh right operand.
+                  b_reg <= 0;
+                  key2_buf <= 0;
+                  key2_buf2 <= 0;
+                  disp_dat4 <= 0;
+                  disp_dat5 <= 0;
                   if(state == 6)
                     begin
                       a_reg <= result;
-                      b_reg <= 0;
-                      key2_buf <= 0;
-                      key2_buf2 <= 0;
                       disp_dat3 <= 0;
-                      disp_dat4 <= 0;
                       flag <= 1;
                       eco <= 0;
                     end

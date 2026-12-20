@@ -107,6 +107,7 @@ module cal(
    assign a = a_reg;
    assign b = b_reg;
    // Four numeric positions, two reserved for decimals when a remainder exists.
+   wire division_error = eco && op == div && b == 0;
    wire display_overflow = eco && ((op == div && res != 0) ?
                                    result > 99 : result > 9999);
 
@@ -114,7 +115,7 @@ module cal(
    always@(posedge clk_in)
      begin
        for(i=0;i<=15;i=i+1)
-         if(btn[i]==1 && (!display_overflow || i==15))
+         if(btn[i]==1 && (!(display_overflow || division_error) || i==15))
           begin
              if(i>=0 && i<=9) //如果0-9的数被按下
                begin
@@ -234,11 +235,11 @@ module cal(
                  4'hf:seg = 8'h71;
                endcase
              end
-           else if(eco == 1 && b==0 && op == div)//如果"="键被按下并且如果是除法情况下除数不为0
+           else if(division_error) // Keep the division error indicator until clear.
               begin
                 seg = 8'b01110110;
               end
-           else if(eco == 1 && op != 0)//如果除法中除数为0，显示×
+           else if(eco == 1 && op != 0)
              begin
                seg = 8'b01001000;
              end
@@ -575,18 +576,13 @@ module cal(
                 end
                     mult:
                         begin
-                          if(minus == 0)
-                             minus <= 0;
-                          else if(minus == 1)
-                              minus <= 1;
+                          if (a == 0 || b == 0) minus <= 0;
                           result <= a * b;
                          end
                     div:
                      begin
-                       if(minus == 0)
-                        minus <= 0;
-                       else 
-                        minus <= 1;
+                        // A nonzero remainder can still represent a negative fraction.
+                        if (a == 0 || b == 0) minus <= 0;
                         if (b == 0) begin
                           result <= 0;
                           res <= 0;
@@ -611,6 +607,8 @@ module cal(
           end
         else if(state == 3)
          begin
+            // Chaining uses only the integer quotient, including for -1 < x < 0.
+            if (a == 0) minus <= 0;
             result_reg1 <= 0;
             result_reg2 <= 0;
          end

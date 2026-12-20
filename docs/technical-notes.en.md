@@ -34,7 +34,7 @@ The three-register button expression simplifies to `b1 & b0` above. It does not 
 
 ## Arithmetic and display boundaries
 
-- A zero divisor produces zero result/remainder and retains the error-display path without executing division/modulo.
+- A zero divisor clears the result and remainder without executing division or modulo. Only clear is accepted until the error is reset. A negative fraction keeps its sign on display. Chaining from it uses the integer quotient, so a zero quotient loses its sign.
 - Seven-bit res covers two-digit remainders. All 9900 quotient/remainder cases pass, and the two fractional digits for 98/99 are 98.
 - The display holds four integer digits or two integer and two fractional digits. `display_overflow` blocks chaining and shows `E` if the magnitude needs more digits.
 - [multiplication.v](../integer_calculator_buzzer/project_3.srcs/sources_1/new/multiplication.v) is outside the main active RTL set. Variable-dependent generation and bare assignments to wires contain RTL syntax/structure problems; it is not presented as a synthesized multiplier.
@@ -71,4 +71,4 @@ The photos document the course demonstration. The RTL simulation results below a
 
 The 2026-10 buzzer-version fixes widen the remainder to seven bits, guard division/modulo by zero, and update op when a new operator follows a result. Calculation state, scan count, divider output and buzzer count have explicit initial values; clear resets result/remainder. Divider half-period endpoints are corrected, zero frequency disables output, and startup does not request a tone without a key.
 
-Icarus Verilog 13.0 checks 9,900 quotient/remainder pairs (`a=0–99`, `b=1–99`), fractional digits, division by zero, signed subtraction, clear, startup, divider and buzzer boundaries. The scan test reads `1000` after `50 × 40 = ÷ 2 =`. An out-of-range result displays `E` until cleared. Chaining uses the integer quotient, so `7 ÷ 2 = × 2 =` gives `6`.
+Icarus Verilog 13.0 checks 9,900 quotient/remainder pairs (`a=0–99`, `b=1–99`), fractional digits, division by zero, signed subtraction, clear, startup, divider and buzzer boundaries. The scan test reads `1000` after `50 × 40 = ÷ 2 =`. An out-of-range result displays `E`. Division by zero keeps its own error indicator. Both errors block further operations until cleared. `2 − 8 = × 0 =` displays unsigned zero. Chaining uses the integer quotient, so `7 ÷ 2 = × 2 =` gives `6`.

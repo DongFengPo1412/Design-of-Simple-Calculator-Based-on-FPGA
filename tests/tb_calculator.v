@@ -35,6 +35,23 @@ module tb_calculator;
             press(15);number(left);press(operation);number(right);press(14);
         end
     endtask
+    task check_zero;
+        begin
+            if (dut.result!==0 || dut.res!==0 || dut.minus!==0)
+                $fatal(1,"Zero must have no sign or remainder");
+            scanned=0;
+            repeat(8)begin
+                @(negedge clk);#1;
+                if (digit===6'b111101)begin
+                    if (segment!==0)$fatal(1,"Zero has a minus sign");
+                    scanned[0]=1;
+                end
+                if (digit===6'b011111 && segment===8'h3f)scanned[1]=1;
+            end
+            if(scanned[1:0]!==2'b11)$fatal(1,"Missing zero display");
+        end
+    endtask
+
     initial begin
         #1;
         if(divided!==0 || tone!==0 || dut.result!==0 || dut.res!==0)
@@ -61,7 +78,18 @@ module tb_calculator;
         if(dut.h_bit!==9 || dut.l_bit!==8)$fatal(1,"98/99 fractional digits wrong");
         calculate(8,13,0);
         if(dut.result!==0 || dut.res!==0)$fatal(1,"Division by zero produced unknown data");
-        calculate(8,10,2);press(12);number(3);press(14);
+        press(10);number(2);press(14);
+        if(dut.state!==6 || dut.op!==13 || dut.b!==0 || dut.result!==0)
+            $fatal(1,"Division by zero allowed chaining");
+        scanned=0;
+        repeat(8)begin
+            @(negedge clk);#1;
+            if(digit===6'b111110 && segment===8'h76)scanned[0]=1;
+        end
+        if(!scanned[0])$fatal(1,"Missing division-by-zero indicator");
+        calculate(8,10,2);
+        if(dut.result!==10)$fatal(1,"Clear did not release division error");
+        press(12);number(3);press(14);
         if(dut.result!==30 || dut.op!==12)$fatal(1,"Mixed chained operator was lost");
         calculate(50,12,40);press(13);number(2);press(14);
         scanned=0;
@@ -92,6 +120,15 @@ module tb_calculator;
         end
         calculate(2,11,8);
         if(dut.result!==6 || dut.minus!==1)$fatal(1,"Negative subtraction wrong");
+        press(12);number(0);press(14);check_zero();
+        calculate(2,11,8);press(13);number(7);press(14);
+        if(dut.result!==0 || dut.res!==6 || dut.minus!==1)
+            $fatal(1,"Negative fraction lost its sign");
+        press(12);number(3);press(14);check_zero();
+        calculate(2,11,8);press(13);number(7);press(14);
+        press(11);number(0);press(14);check_zero();
+        calculate(2,11,8);press(12);number(2);press(14);
+        if(dut.result!==12 || dut.minus!==1)$fatal(1,"Negative product lost its sign");
         press(15);
         if(dut.result!==0 || dut.res!==0)$fatal(1,"Clear retained arithmetic state");
         $display("PASS: %0d exhaustive two-digit divisions, decimal/zero/chaining/startup checks",cases);

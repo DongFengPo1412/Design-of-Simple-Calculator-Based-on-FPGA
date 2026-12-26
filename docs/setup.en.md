@@ -30,7 +30,7 @@ This transcribes repository constraints, not universal Artix-7 board wiring. Che
 
 ## Validation sequence
 
-First establish reset/initialization and a testbench matching the current top. Check keys, repeated digits, clear, four operations, negative differences, zero division, remainders above 15, overflow, and mixed chained operations. Only then proceed to synthesis, timing constraints, implementation, and board testing.
+Run `tb_calculator` first. With both switches off, `1 1 + 2 2 =` gives 3 and `1 2 + 2 3 =` gives 35. Hold each digit once in `8 + 2 =` with only `sw1` on (90), only `sw2` on (30), then both on (110). Check runtime reset and timing constraints separately before board testing.
 
 Icarus Verilog 13.0 checks 9,900 quotient/remainder pairs (`a=0–99`, `b=1–99`), fractional digits, division by zero, signed subtraction, clear, startup, divider and buzzer boundaries. The scan test reads `1000` after `50 × 40 = ÷ 2 =`. An out-of-range result displays `E`. Division by zero keeps its own error indicator. Both errors block further operations until cleared. `2 − 8 = × 0 =` displays unsigned zero. Chaining uses the integer quotient, so `7 ÷ 2 = × 2 =` gives `6`.
 

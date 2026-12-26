@@ -15,7 +15,8 @@ module tb_calculator;
                     rows==4 ? keys[11:8] : keys[15:12];
     wire [15:0] scanned_keys;
     button keypad(clk,scan_sample,cols,rows,scanned_keys);
-    cal matrix(.clk_in(clk),.btn(scanned_keys),.sw1(1'b0),.sw2(1'b0),.DIG(),.seg());
+    reg repeat_a=0, repeat_b=0;
+    cal matrix(.clk_in(clk),.btn(scanned_keys),.sw1(repeat_a),.sw2(repeat_b),.DIG(),.seg());
     task hold_key;
         input integer index;
         begin
@@ -103,6 +104,23 @@ module tb_calculator;
             $fatal(1,"9+34-1= must replace +34 with -1");
         hold_key(12);hold_key(3);hold_key(14);
         if(matrix.result!==24)$fatal(1,"Chaining after operator replacement failed");
+        // Release between identical digits does not bypass the repeat switches.
+        hold_key(15);
+        hold_key(1);hold_key(1);hold_key(10);hold_key(2);hold_key(2);hold_key(14);
+        if(matrix.result!==3)$fatal(1,"Repeat switches off: 1 1 + 2 2 must enter 1+2");
+        hold_key(15);
+        hold_key(1);hold_key(2);hold_key(10);hold_key(2);hold_key(3);hold_key(14);
+        if(matrix.result!==35)$fatal(1,"Different digits must enter 12+23");
+        hold_key(15);repeat_a=1;
+        hold_key(8);hold_key(10);hold_key(2);hold_key(14);
+        if(matrix.result!==90)$fatal(1,"sw1 alone must repeat only the first operand");
+        hold_key(15);repeat_a=0;repeat_b=1;
+        hold_key(8);hold_key(10);hold_key(2);hold_key(14);
+        if(matrix.result!==30)$fatal(1,"sw2 alone must repeat only the second operand");
+        hold_key(15);repeat_a=1;
+        hold_key(8);hold_key(10);hold_key(2);hold_key(14);
+        if(matrix.result!==110)$fatal(1,"Both switches on: holding 8 and 2 must enter 88+22");
+        hold_key(15);repeat_a=0;repeat_b=0;
         for(a=0;a<100;a=a+1)begin
             for(b=1;b<100;b=b+1)begin
                 calculate(a,13,b);
